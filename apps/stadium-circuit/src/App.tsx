@@ -174,7 +174,10 @@ export default function App() {
           <TourMap
             tour={tour}
             activeOrder={activeOrder}
-            onSelectStop={setActiveOrder}
+            onSelectStop={(order) => {
+              setPlaying(false)
+              setActiveOrder(order)
+            }}
             visibleLeagues={leagues}
           />
           {activeStop && (
@@ -235,7 +238,10 @@ export default function App() {
                           <button
                             type="button"
                             className={activeOrder === stop.order ? 'stop on' : 'stop'}
-                            onClick={() => setActiveOrder(stop.order)}
+                            onClick={() => {
+                              setPlaying(false)
+                              setActiveOrder(stop.order)
+                            }}
                           >
                             <span className="num">{stop.order}</span>
                             <span>
@@ -327,8 +333,8 @@ export default function App() {
 
       <footer className="foot">
         <span>
-          {VENUES.length} venues · nearest-neighbor + 2-opt metro routing · OpenStreetMap /
-          CARTO basemap
+          {VENUES.length} venues · nearest-neighbor + 2-opt metro routing · OpenStreetMap
+          basemap
         </span>
         <span>~{tour.totalTravelHours.toFixed(0)} h travel time in model</span>
       </footer>

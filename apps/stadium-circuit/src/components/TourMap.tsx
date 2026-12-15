@@ -1,24 +1,32 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Polyline, Popup, useMap } from 'react-leaflet'
 import type { League } from '../data/venues'
 import { LEAGUE_COLORS } from '../data/venues'
 import type { OptimizedTour } from '../planner/route'
 import 'leaflet/dist/leaflet.css'
 
-function FitBounds({ tour, activeOrder }: { tour: OptimizedTour; activeOrder: number | null }) {
+function FitBounds({ tour }: { tour: OptimizedTour }) {
   const map = useMap()
+  const lastKey = useRef('')
   useEffect(() => {
     if (!tour.stops.length) return
+    const key = tour.stops.map((s) => s.venue.id).join('|')
+    if (key === lastKey.current) return
+    lastKey.current = key
     const pts = tour.stops.map((s) => [s.venue.lat, s.venue.lng] as [number, number])
     map.fitBounds(pts, { padding: [48, 48], maxZoom: 5 })
   }, [map, tour])
 
+  return null
+}
+
+function FollowActive({ tour, activeOrder }: { tour: OptimizedTour; activeOrder: number | null }) {
+  const map = useMap()
   useEffect(() => {
     if (activeOrder == null) return
     const stop = tour.stops.find((s) => s.order === activeOrder)
     if (stop) map.panTo([stop.venue.lat, stop.venue.lng], { animate: true })
   }, [activeOrder, map, tour.stops])
-
   return null
 }
 
@@ -57,9 +65,12 @@ export function TourMap({ tour, activeOrder, onSelectStop, visibleLeagues }: Pro
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        className="osm-dark"
+        maxZoom={19}
       />
-      <FitBounds tour={tour} activeOrder={activeOrder} />
+      <FitBounds tour={tour} />
+      <FollowActive tour={tour} activeOrder={activeOrder} />
 
       {hopLines.map((line, i) => (
         <Polyline
@@ -68,7 +79,7 @@ export function TourMap({ tour, activeOrder, onSelectStop, visibleLeagues }: Pro
           pathOptions={{
             color: line.mode === 'flight' ? '#f0c36a' : '#7eb8a2',
             weight: line.mode === 'flight' ? 2 : 2.5,
-            opacity: 0.75,
+            opacity: 0.85,
             dashArray: line.mode === 'flight' ? '6 8' : undefined,
           }}
         />
@@ -77,7 +88,7 @@ export function TourMap({ tour, activeOrder, onSelectStop, visibleLeagues }: Pro
       {path.length > 1 && (
         <Polyline
           positions={path}
-          pathOptions={{ color: '#f4efe4', weight: 1.25, opacity: 0.25 }}
+          pathOptions={{ color: '#f4efe4', weight: 1.25, opacity: 0.28 }}
         />
       )}
 
