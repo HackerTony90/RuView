@@ -14,7 +14,11 @@ function FitBounds({ tour }: { tour: OptimizedTour }) {
     if (key === lastKey.current) return
     lastKey.current = key
     const pts = tour.stops.map((s) => [s.venue.lat, s.venue.lng] as [number, number])
-    map.fitBounds(pts, { padding: [48, 48], maxZoom: 5 })
+    const fit = () => map.fitBounds(pts, { padding: [56, 56], maxZoom: 4 })
+    // Defer until the container has size so the whole circuit is framed.
+    map.whenReady(() => {
+      requestAnimationFrame(fit)
+    })
   }, [map, tour])
 
   return null
