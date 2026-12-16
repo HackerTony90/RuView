@@ -105,16 +105,28 @@ const handlers = {
   },
 
   'pre-bash': () => {
-    // Basic command safety check
+    // Cursor/Claude pre-bash hooks must emit JSON on stdout (see hooks setup.md).
     const cmd = prompt.toLowerCase();
     const dangerous = ['rm -rf /', 'format c:', 'del /s /q c:\\', ':(){:|:&};:'];
     for (const d of dangerous) {
       if (cmd.includes(d)) {
-        console.error(`[BLOCKED] Dangerous command detected: ${d}`);
-        process.exit(1);
+        console.log(
+          JSON.stringify({
+            continue: false,
+            reason: `Dangerous command pattern blocked: ${d}`,
+            metadata: { hook: 'pre-bash', command: prompt.slice(0, 200) },
+          })
+        );
+        return;
       }
     }
-    console.log('[OK] Command validated');
+    console.log(
+      JSON.stringify({
+        continue: true,
+        reason: 'Command validated',
+        metadata: { hook: 'pre-bash' },
+      })
+    );
   },
 
   'post-edit': () => {
